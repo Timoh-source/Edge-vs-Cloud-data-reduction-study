@@ -1,0 +1,14 @@
+sample_rate_hz=10
+duration_hours=1
+seed=42
+bytes_per_sample=4
+bytes_per_summary=12
+window_1_min=1
+window_10_min=10
+price_per_mb=10
+base_temperature_c=25
+wave_amplitude_c=2
+wave_period_s=3600
+noise_stddev_c=0.2
+min_temperature_c=0
+max_temperature_c=100
