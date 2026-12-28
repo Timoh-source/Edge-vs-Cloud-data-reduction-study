@@ -96,7 +96,7 @@ The setting keys cannot be renamed because the program uses these exact names.
 
 8. HOW TO RUN THE TESTS
 
-Once test_main.py is in the project folder, open a terminal in that folder and run:
+Open a terminal in the project folder and run:
 
     python test_main.py
 
