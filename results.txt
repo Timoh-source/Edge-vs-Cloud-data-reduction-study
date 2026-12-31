@@ -20,9 +20,9 @@ Rejected readings: 0
 STORAGE VOLUME AND DAILY COST
 Method        Bytes/run (B)     Bytes/day (B)   MB/day (MB)      Cost/day (KSh)
 -------------------------------------------------------------------------------
-raw                 144,000         3,456,000       3.45600             34.5600
-1_min                   720            17,280       0.01728              0.1728
-10_min                   72             1,728       0.00173              0.0173
+raw                 144,000         3,456,000      3.456000            34.56000
+1_min                   720            17,280      0.017280             0.17280
+10_min                   72             1,728      0.001728             0.01728
 
 SAVINGS COMPARED WITH RAW DATA
 

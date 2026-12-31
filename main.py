@@ -9,6 +9,9 @@ SECONDS_PER_HOUR = 3600
 HOURS_PER_DAY = 24
 BYTES_PER_MB = 1_000_000
 
+SENSOR_DATA_FILE = os.path.join("data", "sensor_data.csv")
+REJECTED_ROWS_FILE = os.path.join("data", "rejected_rows.csv")
+
 
 def read_parameters(filename):
     """
@@ -499,8 +502,8 @@ def write_results_file(
                 f"{method:<12}"
                 f"{values['bytes_run']:>15,.0f}"
                 f"{values['bytes_per_day']:>18,.0f}"
-                f"{values['mb_per_day']:>14.5f}"
-                f"{values['cost_per_day']:>20.4f}\n"
+                f"{values['mb_per_day']:>14.6f}"
+                f"{values['cost_per_day']:>20.5f}\n"
             )
 
         # 4. Calculate savings compared with raw data.
@@ -583,6 +586,27 @@ def plot_daily_volume(results, filename):
     plt.close()
 
 
+def write_rejected_rows(rejected_rows, filename):
+    """
+    Write rejected sensor readings and their reasons to a CSV file.
+
+    Args:
+        rejected_rows (list): Rejected rows with their line numbers and reasons.
+        filename (str): Path of the CSV file to create.
+    """
+
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["line_number", "row", "reason"])
+
+        for rejected in rejected_rows:
+            writer.writerow([
+                rejected["line_number"],
+                rejected["row"],
+                rejected["reason"]
+            ])
+
+
 def main():
     """Read settings, generate the sensor stream, and report the result."""
 
@@ -602,7 +626,7 @@ def main():
             wave_amplitude_c=parameters["wave_amplitude_c"],
             wave_period_s=parameters["wave_period_s"],
             noise_stddev_c=parameters["noise_stddev_c"],
-            filename=os.path.join("data", "sensor_data.csv")
+            filename=SENSOR_DATA_FILE
         )
 
         print("Sensor stream generated successfully.")
@@ -611,26 +635,14 @@ def main():
 
         # Read the generated data and report valid and rejected readings.
         clean_rows, rejected_rows = read_sensor_data(
-            os.path.join("data", "sensor_data.csv"), parameters
+            SENSOR_DATA_FILE, parameters
         )
 
         print("Clean readings:", len(clean_rows))
         print("Rejected readings:", len(rejected_rows))
 
         # Save rejected readings in a separate CSV file.
-        with open(
-            os.path.join("data", "rejected_rows.csv"),
-            "w", newline=""
-        ) as file:
-            writer = csv.writer(file)
-            writer.writerow(["line_number", "row", "reason"])
-
-            for rejected in rejected_rows:
-                writer.writerow([
-                    rejected["line_number"],
-                    rejected["row"],
-                    rejected["reason"]
-                ])
+        write_rejected_rows(rejected_rows, REJECTED_ROWS_FILE)
 
         # Create one-minute and ten-minute summaries.
         summaries_1_min = summarize_windows(
