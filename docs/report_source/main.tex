@@ -1,0 +1,263 @@
+
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{setspace}
+
+\setstretch{1.05}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{MP030: EDGE VS CLOUD DATA REDUCTION STUDY}}\\[0.3cm]
+    \textbf{Makokha Timothy Nyangera}\\
+    Registration Number: FEE3/7062/2026\\
+    Course: FEE 3131\\
+    Date: 1 January 2027\\
+    GitHub: \url{https://github.com/Timoh-source/Edge-vs-Cloud-data-reduction-study}
+\end{center}
+
+\vspace{0.3cm}
+
+%------------------------------------------------
+\section{Introduction}
+%------------------------------------------------
+
+Sensors can produce large amounts of data, and sending every reading to the cloud can increase storage and transmission costs. This project looks at how processing data near the sensor can reduce the amount of information that needs to be sent. A Python program generates simulated temperature readings, checks them, creates summaries and compares the data volumes and estimated costs of sending raw data and summaries.
+
+%------------------------------------------------
+\section{Specification and Assumptions}
+%------------------------------------------------
+
+\subsection{Problem and Inputs}
+
+The program simulates a temperature sensor taking 10 readings per second for one hour. The base temperature is 25~$^\circ$C, the wave amplitude is 2~$^\circ$C, the wave period is 3,600 seconds and the noise standard deviation is 0.2~$^\circ$C. A random seed of 42 is used so that the generated data can be reproduced.
+
+The settings are read from \texttt{parameters.txt}. Each raw reading is assumed to use 4 bytes, while each summary uses 12 bytes for its minimum, maximum and mean values. The program uses one-minute and ten-minute windows. The assumed price is KSh 10 per MB, and the accepted temperature range is 0 to 100~$^\circ$C.
+
+\subsection{Outputs}
+
+The program generates \texttt{data/sensor\_data.csv}, reads it back and saves any rejected rows in \texttt{data/rejected\_rows.csv}. It also creates \texttt{results.txt} and the chart \texttt{daily\_data\_volume.png}. The results show daily data volume and estimated cost for raw readings, one-minute summaries and ten-minute summaries. They also show the savings compared with raw data and the summary verification result.
+
+\subsection{Units and Assumptions}
+
+Time is measured in seconds and hours, sampling rate in hertz, temperature in degrees Celsius, data in bytes and megabytes, and cost in Kenyan Shillings. Decimal units are used, as chosen in the specification, where 1 MB = 1,000,000 bytes.
+
+The calculations assume that the sensor keeps the same sampling rate throughout the day. Only one hour is simulated, and its data volume is scaled to 24 hours. Each raw reading uses 4 bytes and each summary uses 12 bytes. Timestamps and protocol overhead are not included. Daily cost is calculated by multiplying MB per day by the assumed price per MB.
+
+A row is rejected if it has the wrong number of columns, contains a non-numeric value, has a temperature outside the accepted range, or has a time that does not increase.
+
+The first five readings in the generated data file are:
+
+\begin{verbatim}
+time_s,temperature_c
+0.0,24.97
+0.1,24.97
+0.2,24.98
+0.3,25.14
+0.4,24.98
+\end{verbatim}
+
+%------------------------------------------------
+\section{Design}
+%------------------------------------------------
+
+\subsection{Program Flow}
+
+The program reads its settings, generates the sensor data and reads the generated file back. It checks the readings, creates one-minute and ten-minute summaries, calculates data volumes and costs, verifies the summaries, saves the results and produces a chart.
+
+\subsection{Functions Used}
+
+The program is divided into functions so that each part has a clear task.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Functions used in the program}
+\begin{tabularx}{\textwidth}{p{0.38\textwidth} X}
+\toprule
+\textbf{Function} & \textbf{Purpose}\\
+\midrule
+\texttt{read\_parameters} & Reads and checks the project settings.\\
+\texttt{calculate\_sample\_count} & Calculates the expected number of readings.\\
+\texttt{generate\_stream} & Generates the simulated temperature data and saves it.\\
+\texttt{read\_sensor\_data} & Reads the data and separates valid and rejected rows.\\
+\texttt{summarize\_windows} & Calculates the minimum, maximum and mean for each window.\\
+\texttt{calculate\_volume\_and\_cost} & Calculates data volumes and estimated daily costs.\\
+\texttt{verify\_summaries} & Checks the summaries against the raw readings.\\
+\texttt{write\_results\_file} & Saves the calculations and verification result.\\
+\texttt{plot\_daily\_volume} & Creates the daily data-volume chart.\\
+\texttt{write\_rejected\_rows} & Saves rejected readings and their reasons.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \texttt{main()} function controls the order in which these functions run.
+
+\subsection{Design Decisions}
+
+The settings are kept in \texttt{parameters.txt}, which means they can be changed without editing the program. Invalid rows are saved separately with their reasons, so the original sensor data is not changed.
+
+The timestamps are not rounded because rounding could produce repeated times. The sample count is rounded to obtain a whole number of readings. Data volume is first calculated in bytes and then converted to MB using decimal units.
+
+%------------------------------------------------
+\section{Results and Plot}
+%------------------------------------------------
+
+The program generated 36,000 readings during the one-hour simulation. All 36,000 were accepted, and none were rejected. It produced 60 one-minute summaries and 6 ten-minute summaries.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Daily data volume and estimated cost}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Method} & \textbf{Bytes/run (B)} & \textbf{Bytes/day (B)} & \textbf{MB/day (MB)} & \textbf{Cost/day (KSh)}\\
+\midrule
+Raw       & 144,000 & 3,456,000 & 3.456000 & 34.56000\\
+1-minute  & 720     & 17,280    & 0.017280 & 0.17280\\
+10-minute & 72      & 1,728     & 0.001728 & 0.01728\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One-minute summaries are 200 times smaller than raw data, giving a saving of 99.50\%. Ten-minute summaries are 2,000 times smaller, giving a saving of 99.95\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{daily_data_volume.png}
+    \caption{Comparison of daily data volume for the three methods. Source: Python program.}
+    \label{fig:daily-volume}
+\end{figure}
+
+The vertical axis uses a logarithmic scale because the raw data volume is much larger than the summary volumes. As a result, the bar lengths are not proportional to the actual values, so the numerical labels should be used when comparing them.
+
+The program reported that summary verification passed.
+
+%------------------------------------------------
+\section{Testing}
+%------------------------------------------------
+
+Seven tests covering 18 checks were carried out. Tests 1, 2, 3 and 6 were worked out by hand before running them. All 18 checks passed.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Functional tests and results}
+\begin{tabularx}{\textwidth}{c X c c X X c}
+\toprule
+\textbf{\#} & \textbf{Test} & \textbf{Type} & \textbf{Hand-worked} & \textbf{Expected} & \textbf{Actual} & \textbf{Result}\\
+\midrule
+1 & Sample count: 10 Hz for 1 hour
+& Normal & Yes & 36,000 & 36,000 & Pass\\
+
+2 & Readings 1 to 12, with 6 per window
+& Normal & Yes & (1,6,3.5) and (7,12,9.5)
+& (1,6,3.5) and (7,12,9.5) & Pass\\
+
+3 & Volume and cost calculation
+& Normal & Yes & Raw: 144,000 bytes/run, 3.456 MB/day, KSh 34.56; summaries: 720 and 72 bytes/run
+& Raw: 144,000 bytes/run, 3.456 MB/day, KSh 34.56; summaries: 720 and 72 bytes/run & Pass\\
+
+4 & 13 readings, 6 per window
+& Boundary & No & 3 summaries; last is 13/13/13
+& 3 summaries; last is 13/13/13 & Pass\\
+
+5 & Window length 0
+& Invalid & No & \texttt{ValueError}
+& \texttt{ValueError} & Pass\\
+
+6 & Invalid CSV rows
+& Invalid data & Yes & 3 clean, 4 rejected at lines 4, 5, 6 and 8
+& 3 clean, 4 rejected at lines 4, 5, 6 and 8 & Pass\\
+
+7 & Matching data, then changed maximum
+& Normal/invalid & No & Empty list, then maximum mismatch message
+& Empty list, then maximum mismatch message & Pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Invalid CSV Data Test}
+
+The following input was used to test the handling of invalid rows.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Expected results for invalid CSV rows}
+\begin{tabularx}{\textwidth}{c X X}
+\toprule
+\textbf{Line} & \textbf{Content} & \textbf{Expected result}\\
+\midrule
+2, 3 & \texttt{0.0,25.0} and \texttt{0.1,25.1} & Kept\\
+4 & \texttt{0.2,abc} & Rejected: non-numeric value\\
+5 & \texttt{0.3,25.3,7} & Rejected: wrong number of columns\\
+6 & \texttt{0.4,500} & Rejected: temperature outside range\\
+7 & \texttt{0.5,25.5} & Kept\\
+8 & \texttt{0.5,25.6} & Rejected: duplicate time\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System Checks}
+
+\begin{table}[H]
+\centering
+\small
+\caption{System-level checks}
+\begin{tabularx}{\textwidth}{X c}
+\toprule
+\textbf{Check} & \textbf{Result}\\
+\midrule
+Data file contains 36,001 lines, including the header. & Pass\\
+Two runs with seed 42 produce the same SHA-256 hash. & Pass\\
+Rejected-rows file contains only the header when no rows are rejected. & Pass\\
+Full program run prints \texttt{Verification passed.} & Pass\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The tests do not cover every situation. The functions \texttt{read\_parameters}, \texttt{generate\_stream}, \texttt{write\_results\_file} and the plotting function were checked by running the full program rather than through individual unit tests. A temperature value of \texttt{nan} would currently be accepted, and a missing reading would shift the readings into different windows.
+
+%------------------------------------------------
+\section{FEE 3131 Link and Ethics}
+%------------------------------------------------
+
+\subsection{The Concept}
+
+This project is related to edge computing and storage units, covered in FEE 3131 Module 6. Edge computing means processing data close to the device or sensor that produces it instead of sending all the raw data to a remote cloud system. This can reduce the amount of data sent over a network and stored in the cloud.
+
+\subsection{How the Program Uses It}
+
+In this project, the one-minute and ten-minute summaries represent the work that could be done by an edge device. Instead of sending every temperature reading, the device could calculate the minimum, maximum and mean for each window and send only those values.
+
+The program calculates data volume in bytes before converting it to MB. Decimal units are used, as chosen in the specification, where 1 KB is 1,000 bytes and 1 MB is 1,000,000 bytes. This differs from binary units: 1 KiB is 1,024 bytes and 1 MiB is 1,048,576 bytes.
+
+\subsection{Its Limits}
+
+Summaries reduce the amount of data but also remove some detail. A short temperature change between summary points may not be visible in the transmitted results. The calculations also exclude timestamps and protocol overhead, meaning actual network use could be higher. The project is a simulation, and KSh 10 per MB is an assumed price rather than a real service-provider tariff.
+
+\subsection{Ethics and Privacy}
+
+The data in this project is synthetic and does not identify real people. Therefore, the generated dataset does not contain personal data that would normally bring the Kenya Data Protection Act, 2019 into consideration.
+
+Real sensor data could reveal information about people. For example, temperature readings from a room might help indicate when people are present. If real sensor data were collected, privacy and data-protection requirements would need to be considered. Processing summaries at the edge can support data minimisation by reducing the amount of detailed information transmitted or stored. However, consent where required, a clear purpose for collecting the data and secure storage would still be important.
+
+%------------------------------------------------
+\section{Limitations and Conclusion}
+%------------------------------------------------
+
+The project has some limitations. Timestamps and protocol overhead are not included in the data-volume calculations, and the one-hour simulation is scaled to represent a full day. The accepted temperature range of 0 to 100~$^\circ$C is broad and mainly catches values outside this range. A missing reading can shift the readings into different windows, while a \texttt{nan} value would be accepted by the current validation. The mean-of-means verification assumes equal-sized windows. Finally, the storage price is assumed, and the sensor data is synthetic.
+
+The project shows that summarising sensor readings can greatly reduce the amount of data sent to the cloud. In this simulation, one-minute summaries reduced the daily data volume by 200 times, while ten-minute summaries reduced it by 2,000 times. This also reduces the estimated storage cost, although the summaries contain less detail than the original readings.
+
+\end{document}
+

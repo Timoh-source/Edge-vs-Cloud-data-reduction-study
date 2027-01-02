@@ -1,0 +1,79 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlist{nosep}
+
+\begin{document}
+
+\begin{center}
+    \textbf{\Large MP030: EDGE VS CLOUD DATA REDUCTION STUDY} \\
+    Makokha Timothy Nyangera-FEE3/7062/2026
+\end{center}
+
+\section*{1. Inputs}
+
+\begin{itemize}
+    \item Files: \texttt{parameters.txt}, and \texttt{sensor\_data.csv} (generated, then read back).
+    \item Signal settings: 10 readings per second for 1 hour, seed 42, base temperature 25\,${}^\circ$C, wave amplitude 2\,${}^\circ$C, wave period 3,600\,s, noise standard deviation 0.2\,${}^\circ$C.
+    \item Sizes: 4 bytes per raw reading, 12 bytes per summary (minimum, maximum and mean at 4 bytes each), windows of 1 and 10 minutes.
+    \item Price: KSh 10 per MB, an assumed value and not a real tariff.
+    \item Valid temperature range: 0 to 100\,${}^\circ$C.
+\end{itemize}
+
+\section*{2. Outputs}
+
+\begin{itemize}
+    \item Files: \texttt{sensor\_data.csv}, \texttt{data\textbackslash rejected\_rows.csv} (the original data is not changed) and \texttt{results.txt}.
+    \item Daily data volume (bytes and MB) and daily cost for raw, 1-minute and 10-minute data, with the savings compared with raw.
+    \item The verification result (do the summaries match the raw data).
+    \item The bar chart \texttt{daily\_data\_volume.png}.
+\end{itemize}
+
+\section*{3. Units}
+
+Time in seconds (s) and hours (h); sampling rate in samples per second (Hz); temperature in degrees Celsius (${}^\circ$C); data in bytes (B) and megabytes (MB), using decimal units, $1\,\text{MB}=1{,}000{,}000\,\text{bytes}$; cost in Kenyan Shillings (KSh).
+
+\section*{4. Assumptions}
+
+\begin{itemize}
+    \item The sensor keeps the same sampling rate all day.
+    \item The sensor is simulated for one hour only and a full day is 24 hours.
+    \item Each raw sensor reading uses 4 bytes and each summary record uses 12 bytes (minimum, maximum and mean at 4 bytes each).
+    \item Timestamps and protocol overhead are not counted.
+    \item Cost per day = MB per day $\times$ price per MB.
+    \item Validation: a row is rejected and reported if it has the wrong number of columns, a non-numeric value, a temperature out of range, or a time that does not increase.
+\end{itemize}
+
+\section*{5. Acceptance Examples}
+
+\begin{enumerate}
+    \item \textbf{Raw data calculation:}
+    10 readings per second for one hour gives $10 \times 3600 = 36{,}000$ readings. At 4 bytes each this is 144,000 bytes per hour, so $144{,}000 \times 24 = 3{,}456{,}000$ bytes $= 3.456$ MB per day. At KSh 10 per MB the cost is $3.456 \times 10 = $ KSh 34.56 per day.
+
+    \item \textbf{Summary calculation:}
+    One-minute: 60 windows $\times$ 12 bytes $= 720$ bytes per hour, so $720 \times 24 = 17{,}280$ bytes $= 0.01728$ MB per day. Ten-minute: 6 windows $\times$ 12 bytes $= 72$ bytes per hour, so $72 \times 24 = 1{,}728$ bytes $= 0.001728$ MB per day.
+
+    \item \textbf{Summary values calculation:}
+    The readings 3, 5, 7, 9, 11 in one window give minimum 3, maximum 11 and mean 7.
+\end{enumerate}
+
+\section*{6. Sample of the Data File}
+
+\begin{verbatim}
+time_s,temperature_c
+0.0,24.97
+0.1,24.97
+0.2,24.98
+0.3,25.14
+0.4,24.98
+\end{verbatim}
+
+First 5 of 36,000 data rows. Synthetic data generated in Python with \texttt{random.seed(42)}; time in seconds, temperature in ${}^\circ$C.
+
+{\Large\noindent \href{https://github.com/Timoh-source/Edge-vs-Cloud-data-reduction-study}{Click here to go to the GitHub Repository}\par}
+
+\end{document}
